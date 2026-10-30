@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BetonPrecast - Katalog Material Precast & Ready Mix</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f4f6f8',
+                            100: '#e5e9ee',
+                            500: '#f97316', // Industrial orange accent
+                            600: '#ea580c',
+                            700: '#c2410c',
+                            800: '#1f2937', // Dark slate concrete
+                            900: '#111827',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+        .bg-industrial-pattern {
+            background-color: #111827;
+            background-image: radial-gradient(#374151 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-brand-900 text-gray-300 text-xs sm:text-sm py-2.5 px-4 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span class="bg-brand-500 text-white font-bold px-2 py-0.5 rounded text-[10px] uppercase tracking-wider">Cakupan Wilayah</span>
+                <p class="text-xs sm:text-sm"><i class="fa-solid fa-location-dot text-brand-500 mr-1"></i> Area Layanan Pengiriman: <strong class="text-white">Jabodetabek, Banten, dan Jawa Barat</strong></p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs">
+                <a href="mailto:wawanridwan74@yahoo.co.id" class="hover:text-brand-500 transition-colors flex items-center gap-1.5 font-semibold text-gray-200">
+                    <i class="fa-solid fa-envelope text-brand-500"></i> wawanridwan74@yahoo.co.id
+                </a>
+                <span class="text-gray-700 hidden sm:inline">|</span>
+                <a href="https://wa.me/628567502824" target="_blank" class="hover:text-brand-500 transition-colors flex items-center gap-1 font-semibold text-gray-200">
+                    <i class="fa-brands fa-whatsapp text-green-500 text-sm"></i> Hotline: 08567502824 (Bpk. Wawan)
+                </a>
+                <span class="text-gray-700">|</span>
+                <button id="navAdminBtn" onclick="openLoginModal()" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-1 rounded-lg border border-gray-700 transition flex items-center gap-1.5 font-medium">
+                    <i class="fa-solid fa-lock text-brand-500"></i> <span id="adminBtnText">Login Admin</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navigation Bar -->
+    <header class="bg-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo Branding -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-brand-800 text-brand-500 p-2.5 rounded-xl border-2 border-brand-500 shadow-inner">
+                        <i class="fa-solid fa-cubes text-2xl sm:text-3xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-gray-900 leading-none">BETON<span class="text-brand-500">PRECAST</span></h1>
+                        <p class="text-xs text-gray-500 font-semibold tracking-wide">Pemasok Material Concrete & Ready Mix</p>
+                    </div>
+                </div>
+
+                <!-- Admin Session Status & Action Controls -->
+                <div id="adminBadgeContainer" class="hidden items-center gap-2 sm:gap-3 bg-amber-50 border border-amber-300 text-amber-900 px-3 py-2 rounded-xl text-xs font-semibold shadow-sm">
+                    <div class="flex items-center gap-1.5 text-amber-700">
+                        <i class="fa-solid fa-user-shield text-base"></i>
+                        <span class="hidden md:inline">Mode Admin Active</span>
+                    </div>
+                    <button onclick="openAddModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg shadow text-xs font-bold transition flex items-center gap-1">
+                        <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Tambah</span> Material
+                    </button>
+                    <button onclick="confirmResetData()" title="Kembalikan Katalog ke Semula" class="bg-gray-700 hover:bg-gray-800 text-white px-2.5 py-1.5 rounded-lg shadow text-xs font-bold transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-left"></i> <span class="hidden lg:inline">Reset Default</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg shadow text-xs font-bold transition">
+                        Logout
+                    </button>
+                </div>
+
+                <!-- Action CTAs for Visitors -->
+                <div class="hidden md:flex items-center gap-3">
+                    <a href="mailto:wawanridwan74@yahoo.co.id" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold px-3.5 py-2.5 rounded-xl transition text-xs flex items-center gap-2 border border-gray-200">
+                        <i class="fa-solid fa-envelope text-brand-500"></i> Email Penawaran
+                    </a>
+                    <a href="#kalkulator" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold px-3.5 py-2.5 rounded-xl transition text-xs flex items-center gap-2 border border-gray-200">
+                        <i class="fa-solid fa-calculator text-brand-500"></i> Hitung Estimasi
+                    </a>
+                    <a href="https://wa.me/628567502824?text=Halo%20Bpk.%20Wawan%20(BetonPrecast),%20saya%20ingin%20konsultasi%20stok%20dan%20harga%20material" target="_blank" class="bg-brand-500 hover:bg-brand-600 text-white font-bold px-4 py-2.5 rounded-xl shadow-md hover:shadow-lg transition text-xs flex items-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-base"></i> Cek WA (08567502824)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Hero -->
+    <section class="bg-industrial-pattern text-white py-12 sm:py-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div class="space-y-4 max-w-2xl text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 bg-gray-800/90 border border-gray-700 rounded-full px-3.5 py-1 text-xs text-brand-500 font-bold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-ping"></span>
+                    Armada Lengkap Kirim Jabodetabek, Banten & Jawa Barat
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-black leading-tight">Sistem Stok & Katalog Material <span class="text-brand-500">Beton Precast</span></h2>
+                <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+                    Dapatkan harga pabrik dan kepastian stok real-time untuk U-Ditch, Box Culvert, Paving Block, Kanstin, Pipe Concrete, hingga Ready Mix dengan respon cepat dari tim marketing kami.
+                </p>
+                <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-3 text-xs sm:text-sm font-semibold text-gray-200">
+                    <span class="flex items-center gap-1.5 bg-gray-800/90 px-3 py-1.5 rounded-lg border border-gray-700"><i class="fa-solid fa-circle-check text-green-400"></i> Mutu K-225 s/d K-500</span>
+                    <span class="flex items-center gap-1.5 bg-gray-800/90 px-3 py-1.5 rounded-lg border border-gray-700"><i class="fa-solid fa-user-tie text-brand-500"></i> Contact Sales: Bpk. Wawan</span>
+                    <span class="flex items-center gap-1.5 bg-gray-800/90 px-3 py-1.5 rounded-lg border border-gray-700"><i class="fa-solid fa-truck-ramp-box text-blue-400"></i> Armada Truk & Crane</span>
+                </div>
+            </div>
+
+            <!-- Quick Hotline Box -->
+            <div class="w-full lg:w-80 bg-gray-800/95 border border-gray-700 rounded-2xl p-6 shadow-2xl backdrop-blur-md">
+                <h3 class="font-bold text-lg mb-3 border-b border-gray-700 pb-2 text-brand-500 flex items-center justify-between">
+                    <span><i class="fa-solid fa-headset mr-2"></i> Layanan Kontak Direct</span>
+                    <span class="text-xs font-bold text-green-400 bg-green-950/80 px-2 py-0.5 rounded border border-green-800">Fast Response</span>
+                </h3>
+                <div class="space-y-3 text-xs">
+                    <p class="text-gray-300 leading-relaxed">
+                        Hubungi <strong>Bpk. Wawan</strong> untuk konsultasi teknis proyek, request invoice resmi, sertifikat mutu beton, maupun negosiasi pengadaan skala besar.
+                    </p>
+                    <div class="bg-gray-900/90 p-3 rounded-xl border border-gray-700 space-y-2">
+                        <a href="https://wa.me/628567502824?text=Halo%20Bpk.%20Wawan,%20saya%20ingin%20tanya%20mengenai%20ketersediaan%20stok%20material" target="_blank" class="flex items-center gap-2 text-green-400 font-bold hover:underline">
+                            <i class="fa-brands fa-whatsapp text-lg w-5"></i> 08567502824
+                        </a>
+                        <a href="mailto:wawanridwan74@yahoo.co.id" class="flex items-center gap-2 text-brand-400 font-bold hover:underline">
+                            <i class="fa-solid fa-envelope text-base w-5"></i> wawanridwan74@yahoo.co.id
+                        </a>
+                    </div>
+                    <a href="https://wa.me/628567502824?text=Halo%20Bpk.%20Wawan,%20saya%20ingin%20tanya%20mengenai%20ketersediaan%20stok%20material" target="_blank" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm mt-2">
+                        <i class="fa-brands fa-whatsapp text-lg"></i> Chat WA Bpk. Wawan
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content & Catalog -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+        <!-- Search & Filter Controls -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-200 p-4 sm:p-6 mb-8">
+            <div class="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
+                <!-- Search Bar -->
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" id="searchInput" oninput="filterProducts()" placeholder="Cari nama material, kode mutu (e.g. K-350), ukuran, atau tipe..." class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                </div>
+
+                <!-- Stock Availability Filter -->
+                <div class="flex items-center gap-2">
+                    <label class="text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap"><i class="fa-solid fa-filter mr-1"></i> Filter Stok:</label>
+                    <select id="stockFilter" onchange="filterProducts()" class="border border-gray-300 rounded-xl px-3 py-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
+                        <option value="ALL">Semua Stok</option>
+                        <option value="Ready">Ready Stock</option>
+                        <option value="Pre-Order">Pre-Order / Indent</option>
+                        <option value="Stok Terbatas">Stok Terbatas</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Category Filter Buttons -->
+            <div class="mt-5 pt-4 border-t border-gray-100 flex flex-wrap gap-2" id="categoryPills">
+                <button onclick="setCategory('ALL')" class="cat-pill active-cat px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border border-brand-500 bg-brand-500 text-white">
+                    <i class="fa-solid fa-layer-group mr-1.5"></i> Semua Kategori
+                </button>
+                <button onclick="setCategory('Saluran Air')" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700">
+                    <i class="fa-solid fa-water mr-1.5"></i> Saluran Air (U-Ditch/RCP)
+                </button>
+                <button onclick="setCategory('Penampungan Air')" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700">
+                    <i class="fa-solid fa-box-archive mr-1.5"></i> Penampungan (Box Culvert)
+                </button>
+                <button onclick="setCategory('Struktur & Paving')" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700">
+                    <i class="fa-solid fa-border-all mr-1.5"></i> Struktur & Paving Block
+                </button>
+                <button onclick="setCategory('Ready Mix')" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700">
+                    <i class="fa-solid fa-truck-monster mr-1.5"></i> Ready Mix Concrete
+                </button>
+            </div>
+        </div>
+
+        <!-- Catalog Items Counter & Header -->
+        <div class="flex justify-between items-center mb-4 px-1">
+            <h3 class="font-bold text-gray-800 text-lg flex items-center gap-2">
+                <span>Daftar Material Concrete</span>
+                <span id="productCountBadge" class="bg-gray-200 text-gray-800 text-xs px-2.5 py-0.5 rounded-full font-black">0</span>
+            </h3>
+            <span class="text-xs text-gray-500 font-medium hidden sm:inline">Klik gambar / judul untuk rincian spesifikasi teknis</span>
+        </div>
+
+        <!-- Product Cards Grid -->
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Rendered Dynamically via JS -->
+        </div>
+
+        <!-- Empty State Container -->
+        <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-gray-200 my-4 shadow-sm">
+            <i class="fa-solid fa-box-open text-5xl text-gray-300 mb-3"></i>
+            <h4 class="text-lg font-bold text-gray-700">Material Tidak Ditemukan</h4>
+            <p class="text-sm text-gray-500 max-w-md mx-auto mt-1">Gunakan kata kunci lain atau bersihkan filter untuk menampilkan material kembali.</p>
+            <button onclick="resetFilters()" class="mt-4 bg-brand-500 text-white font-bold px-4 py-2 rounded-xl text-sm hover:bg-brand-600 transition shadow">
+                Reset Filter Pencarian
+            </button>
+        </div>
+
+        <!-- Interactive Calculator Section -->
+        <section id="kalkulator" class="mt-16 bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
+            <div class="bg-brand-800 text-white p-6 sm:p-8">
+                <div class="flex items-center gap-3">
+                    <div class="bg-brand-500 text-white p-3 rounded-2xl shadow">
+                        <i class="fa-solid fa-calculator text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold">Kalkulator Estimasi Biaya Material & Pengiriman Armada</h3>
+                        <p class="text-gray-300 text-xs sm:text-sm mt-0.5">Simulasi cepat total biaya belanja material beserta perkiraan ongkos kirim ke lokasi proyek Anda.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Inputs Form -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">1. Pilih Jenis Material Concrete</label>
+                        <select id="calcProductSelect" onchange="calculateEstimates()" class="w-full border border-gray-300 rounded-xl p-3 text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none bg-white">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">2. Kuantitas / Volume</label>
+                            <div class="relative">
+                                <input type="number" id="calcQty" min="1" value="10" oninput="calculateEstimates()" class="w-full border border-gray-300 rounded-xl p-3 text-sm font-bold focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                <span id="calcUnitLabel" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded">Pcs</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">3. Tipe Armada Pengiriman</label>
+                            <select id="calcFleet" onchange="calculateEstimates()" class="w-full border border-gray-300 rounded-xl p-3 text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none bg-white">
+                                <option value="engkel">Truk Engkel / Medium (Kapasitas Kecil)</option>
+                                <option value="fuso" selected>Truk Fuso (Kapasitas Sedang)</option>
+                                <option value="tronton">Truk Tronton / Trailer + Crane (Kapasitas Besar)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">4. Area Tujuan Pengiriman</label>
+                        <select id="calcRegion" onchange="calculateEstimates()" class="w-full border border-gray-300 rounded-xl p-3 text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none bg-white">
+                            <optgroup label="Wilayah Jabodetabek">
+                                <option value="Jakarta">DKI Jakarta</option>
+                                <option value="Bogor" selected>Kabupaten / Kota Bogor</option>
+                                <option value="Depok">Kota Depok</option>
+                                <option value="Tangerang">Tangerang Raya (Kota/Kab/Tangsel)</option>
+                                <option value="Bekasi">Kabupaten / Kota Bekasi</option>
+                            </optgroup>
+                            <optgroup label="Wilayah Banten">
+                                <option value="Serang">Kabupaten / Kota Serang</option>
+                                <option value="Cilegon">Kota Cilegon</option>
+                                <option value="Lebak">Kab. Lebak & Pandeglang</option>
+                            </optgroup>
+                            <optgroup label="Wilayah Jawa Barat">
+                                <option value="Karawang">Kab. Karawang & Purwakarta</option>
+                                <option value="Bandung">Bandung Raya (Kota/Kab/Cimahi)</option>
+                                <option value="Cirebon">Cirebon / Indramayu / Majalengka</option>
+                                <option value="Sukabumi">Sukabumi & Cianjur</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">5. Catatan / Alamat Lokasi Proyek (Opsional)</label>
+                        <input type="text" id="calcAddressNote" placeholder="Contoh: Jl. Industri Jababeka V No. 12, Cikarang" class="w-full border border-gray-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Calculation Summary -->
+                <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col justify-between shadow-inner">
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4 border-b border-gray-200 pb-2">Rincian Estimasi Biaya Total</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-center text-gray-600">
+                                <span>Harga Satuan:</span>
+                                <span id="calcUnitPrice" class="font-bold text-gray-800">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-gray-600">
+                                <span>Subtotal Material:</span>
+                                <span id="calcSubtotal" class="font-bold text-gray-800">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-gray-600">
+                                <span>Est. Ongkir Armada:</span>
+                                <span id="calcShipping" class="font-bold text-gray-800">Rp 0</span>
+                            </div>
+                            <div class="pt-3 border-t border-dashed border-gray-300 flex justify-between items-center text-base">
+                                <span class="font-black text-gray-900">Total Biaya:</span>
+                                <span id="calcTotal" class="font-black text-brand-600 text-xl">Rp 0</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-4 leading-tight">
+                            *Biaya pengiriman akhir disesuaikan dengan aksesibilitas kendaraan ke titik lokasi proyek serta ketersediaan unit crane bongkar muat.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 flex flex-col gap-2">
+                        <button onclick="sendCalcToWA()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-brands fa-whatsapp text-lg"></i> Kirim Estimasi Ini ke WA Sales (08567502824)
+                        </button>
+                        <button onclick="sendCalcToEmail()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-2.5 px-4 rounded-xl shadow transition flex items-center justify-center gap-2 text-xs">
+                            <i class="fa-solid fa-envelope text-brand-500"></i> Kirim via Email (wawanridwan74@yahoo.co.id)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-900 text-gray-400 border-t border-gray-800 mt-12 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="bg-brand-500 text-white p-1.5 rounded-lg text-lg">
+                        <i class="fa-solid fa-cubes"></i>
+                    </div>
+                    <span class="text-xl font-black text-white">BETON<span class="text-brand-500">PRECAST</span></span>
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                    Pemasok utama material cetak beton precast dan ready mix berkekuatan tinggi untuk pembangunan infrastruktur jalan, drainase, dan konstruksi bangunan di wilayah Jabodetabek, Banten, dan Jawa Barat.
+                </p>
+                <div class="text-xs text-gray-300 space-y-2 font-medium">
+                    <p class="flex items-center gap-2"><i class="fa-solid fa-user-tie text-brand-500 w-4"></i> Sales Manager: Bpk. Wawan</p>
+                    <p class="flex items-center gap-2"><i class="fa-solid fa-envelope text-brand-500 w-4"></i> Email: <a href="mailto:wawanridwan74@yahoo.co.id" class="hover:text-white underline">wawanridwan74@yahoo.co.id</a></p>
+                    <p class="flex items-center gap-2"><i class="fa-brands fa-whatsapp text-green-500 w-4"></i> WhatsApp / Hotline: <a href="https://wa.me/628567502824" target="_blank" class="hover:text-white underline">08567502824</a></p>
+                    <p class="flex items-center gap-2"><i class="fa-solid fa-map-location-dot text-brand-500 w-4"></i> Area: Jabodetabek, Banten & Jawa Barat</p>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-3 border-b border-gray-800 pb-1.5 text-xs uppercase tracking-wider">Kategori Produk Utama</h4>
+                <ul class="text-xs space-y-2">
+                    <li><a href="javascript:void(0)" onclick="setCategory('Saluran Air')" class="hover:text-white transition">U-Ditch & Cover U-Ditch Drainase</a></li>
+                    <li><a href="javascript:void(0)" onclick="setCategory('Penampungan Air')" class="hover:text-white transition">Box Culvert & Pipe Concrete (RCP)</a></li>
+                    <li><a href="javascript:void(0)" onclick="setCategory('Struktur & Paving')" class="hover:text-white transition">Paving Block, Kanstin & Road Barrier</a></li>
+                    <li><a href="javascript:void(0)" onclick="setCategory('Ready Mix')" class="hover:text-white transition">Ready Mix Concrete K-225 s/d K-500</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-3 border-b border-gray-800 pb-1.5 text-xs uppercase tracking-wider">Akses Manajemen Administrator</h4>
+                <p class="text-xs text-gray-400 mb-3">
+                    Masuk ke dashboard admin untuk menambah produk baru, mengedit harga/stok, atau mengganti gambar produk dengan penyimpanan otomatis permanen ke LocalStorage.
+                </p>
+                <button onclick="openLoginModal()" class="text-xs bg-gray-800 hover:bg-gray-700 text-brand-500 font-bold px-4 py-2.5 rounded-xl border border-gray-700 transition flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i> Dashboard Administrator Login
+                </button>
+            </div>
+        </div>
+        <div class="bg-gray-950 py-4 text-center text-xs text-gray-500 border-t border-gray-900">
+            &copy; 2026 BetonPrecast Online System. All Rights Reserved. Contact: wawanridwan74@yahoo.co.id | 08567502824
+        </div>
+    </footer>
+
+    <!-- MODAL 1: Detail Material Modal -->
+    <div id="detailModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl relative max-h-[90vh] flex flex-col">
+            <button onclick="closeModal('detailModal')" class="absolute top-4 right-4 bg-gray-900/60 hover:bg-gray-900 text-white w-9 h-9 rounded-full flex items-center justify-center transition z-10">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="detailModalBody" class="overflow-y-auto p-6 space-y-4">
+                <!-- Dynamic Content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Login Admin Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeModal('loginModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="bg-brand-100 text-brand-600 w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-inner">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">Login Administrator</h3>
+                <p class="text-xs text-gray-500 mt-1">Masukkan kredensial admin untuk mengelola katalog</p>
+            </div>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Username</label>
+                    <input type="text" id="loginUsername" required placeholder="Administrator" class="w-full border border-gray-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full border border-gray-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div id="loginError" class="hidden text-xs text-rose-600 font-bold bg-rose-50 p-3 rounded-xl border border-rose-200">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Username atau Password administrator salah!
+                </div>
+                <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-3 rounded-xl shadow-md transition text-sm">
+                    Masuk Ke Panel Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Ganti Foto Material (Admin File Upload / URL) -->
+    <div id="changePhotoModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeModal('changePhotoModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-lg font-bold text-gray-900 mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-camera text-brand-500"></i> Ganti Foto Material
+            </h3>
+            <p id="changePhotoMaterialName" class="text-xs text-gray-500 font-semibold mb-4"></p>
+            
+            <input type="hidden" id="changePhotoProductId">
+
+            <div class="flex gap-2 border-b border-gray-200 mb-4 text-xs font-bold">
+                <button type="button" id="tabUrlBtn" onclick="switchPhotoTab('url')" class="pb-2 border-b-2 border-brand-500 text-brand-600">URL Gambar</button>
+                <button type="button" id="tabUploadBtn" onclick="switchPhotoTab('upload')" class="pb-2 border-b-2 border-transparent text-gray-400">Upload File Perangkat</button>
+            </div>
+
+            <div id="photoTabUrl" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tautan Gambar (https://...)</label>
+                    <input type="url" id="photoUrlInput" placeholder="https://images.unsplash.com/..." class="w-full border border-gray-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+            </div>
+
+            <div id="photoTabUpload" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Upload Berkas Foto</label>
+                    <input type="file" id="photoFileInput" accept="image/*" class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100">
+                </div>
+            </div>
+
+            <div class="mt-4 border border-gray-200 rounded-xl p-2 bg-gray-50 text-center">
+                <p class="text-[10px] text-gray-400 font-bold mb-1">Preview Foto Material</p>
+                <img id="photoModalPreview" src="" class="h-36 w-full object-cover rounded-lg mx-auto border border-gray-200">
+            </div>
+
+            <div class="mt-5 flex gap-2">
+                <button onclick="resetPhotoToDefault()" class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2.5 rounded-xl font-bold transition">
+                    Reset Original
+                </button>
+                <button onclick="saveProductPhoto()" class="flex-1 text-xs bg-brand-500 hover:bg-brand-600 text-white py-2.5 rounded-xl font-bold shadow transition flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan Foto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Tambah / Edit Material Form (Admin) -->
+    <div id="productFormModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('productFormModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 id="formModalTitle" class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-boxes-packing text-brand-500"></i> Tambah Material Baru
+            </h3>
+
+            <form id="productForm" onsubmit="saveProductForm(event)" class="space-y-4">
+                <input type="hidden" id="formProductId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Material / Produk *</label>
+                        <input type="text" id="formName" required placeholder="e.g. U-Ditch 50 x 50 x 120" class="w-full border border-gray-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kategori Material *</label>
+                        <select id="formCategory" required class="w-full border border-gray-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none bg-white font-semibold">
+                            <option value="Saluran Air">Saluran Air</option>
+                            <option value="Penampungan Air">Penampungan Air</option>
+                            <option value="Struktur & Paving">Struktur & Paving</option>
+                            <option value="Ready Mix">Ready Mix</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Harga (Rp) *</label>
+                        <input type="number" id="formPrice" required placeholder="450000" class="w-full border border-gray-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Satuan *</label>
+                        <input type="text" id="formUnit" required placeholder="Pcs / M3 / M2" class="w-full border border-gray-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Status Ketersediaan *</label>
+                        <select id="formStock" required class="w-full border border-gray-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none bg-white font-semibold">
+                            <option value="Ready">Ready</option>
+                            <option value="Pre-Order">Pre-Order</option>
+                            <option value="Stok Terbatas">Stok Terbatas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Mutu Beton *</label>
+                        <input type="text" id="formMutu" required placeholder="e.g. K-350" class="w-full border border-gray-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Dimensi / Spesifikasi *</label>
+                        <input type="text" id="formDimensions" required placeholder="e.g. 500mm x 500mm x 1200mm" class="w-full border border-gray-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">URL Gambar Material (Opsional)</label>
+                    <input type="url" id="formPhotoUrl" placeholder="https://images.unsplash.com/..." class="w-full border border-gray-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Deskripsi Material & Peruntukan</label>
+                    <textarea id="formDesc" rows="3" placeholder="Deskripsi mengenai keunggulan dan peruntukan..." class="w-full border border-gray-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('productFormModal')" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold rounded-xl transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Data & Auto-Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast Overlay -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-gray-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl z-50 hidden transition-all duration-300 flex items-center gap-3 border border-gray-700 text-sm font-semibold">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-green-400 text-lg"></i>
+        <span id="toastMsg">Pesan Toast</span>
+    </div>
+
+    <!-- Core App Scripting & LocalStorage Logic -->
+    <script>
+        // Default Catalog Initial Data
+        const initialProducts = [
+            {
+                id: "PRD-001",
+                name: "U-Ditch Drainase 40 x 40 x 120",
+                category: "Saluran Air",
+                price: 385000,
+                unit: "Pcs",
+                stock: "Ready",
+                mutu: "K-350",
+                dimensions: "400 mm x 400 mm x 1200 mm",
+                image: "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=800&q=80",
+                defaultImage: "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=800&q=80",
+                description: "Saluran drainase beton tipe U presisi tinggi standar perkotaan dan perumahan."
+            },
+            {
+                id: "PRD-002",
+                name: "Cover U-Ditch 40 Heavy Duty",
+                category: "Saluran Air",
+                price: 195000,
+                unit: "Pcs",
+                stock: "Ready",
+                mutu: "K-350",
+                dimensions: "400 mm x 600 mm x 100 mm",
+                image: "https://images.unsplash.com/photo-1584467735871-8e85353a8413?auto=format&fit=crop&w=800&q=80",
+                defaultImage: "https://images.unsplash.com/photo-1584467735871-8e85353a8413?auto=format&fit=crop&w=800&q=80",
+                description: "Tutup U-Ditch kelas beban berat cocok untuk dilalui kendaraan truk menengah."
+            },
+            {
+                id: "PRD-003",
+                name: "Box Culvert 100 x 100 x 120",
+                category: "Penampungan Air",
+                price: 2450000,
+                unit: "Pcs",
+                stock: "Stok Terbatas",
+                mutu: "K-400",
+                dimensions: "1000 mm x 1000 mm x 1200 mm",
+                image: "https://images.unsplash.com/photo-1541888946425-d0fbb186a5b3?auto=format&fit=crop&w=800&q=80",
+                defaultImage: "https://images.unsplash.com/photo-1541888946425-d0fbb186a5b3?auto=format&fit=crop&w=800&q=80",
+                description: "Gorong-gorong beton persegi struktur kokoh untuk penyeberangan air jalan raya."
+            },
+            {
+                id: "PRD-004",
+                name: "Paving Block Holand 8cm (K-300)",
+                category: "Struktur & Paving",
+                price: 98000,
+                unit: "M2",
+                stock: "Ready",
+                mutu: "K-300",
+                dimensions: "210 mm x 105 mm x 80 mm",
+                image: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=800&q=80",
+                defaultImage: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=800&q=80",
+                description: "Paving block batu bata tebal 8cm tahan tekanan beban alat berat & kendaraan logistik."
+            },
+            {
+                id: "PRD-005",
+                name: "Kanstin Beton Trotoar 40 x 25 x 15",
+                category: "Struktur & Paving",
+                price: 48000,
+                unit: "Pcs",
+                stock: "Ready",
+                mutu: "K-250",
+                dimensions: "400 mm x 250 mm x 150 mm",
+                image: "https://images.unsplash.com/photo-1517646287270-a5a9ca602e5c?auto=format&fit=crop&w=800&q=80",
+                defaultImage: "https://images.unsplash.com/photo-1517646287270-a5a9ca602e5c?auto=format&fit=crop&w=800&q=80",
+                description: "Pembatas trotoar dan bahu jalan raya presisi tahan perubahan cuaca."
+            },
+            {
+                id: "PRD-006",
+                name: "Ready Mix Concrete K-300 Fly Ash",
+                category: "Ready Mix",
+                price: 860000,
+                unit: "M3",
+                stock: "Ready",
+                mutu: "K-300",
+                dimensions: "Beton Cair Truk Molen (7 M3)",
+                image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
+                defaultImage: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
+                description: "Beton cor curah langsung kirim via armada truk mixer molen standar pengerjaan jalan."
+            },
+            {
+                id: "PRD-007",
+                name: "Concrete Pipelock RCP Dia 60cm",
+                category: "Saluran Air",
+                price: 1150000,
+                unit: "Pcs",
+                stock: "Pre-Order",
+                mutu: "K-450",
+                dimensions: "Diameter 600 mm x Panjang 2400 mm",
+                image: "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=800&q=80",
+                defaultImage: "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=800&q=80",
+                description: "Pipa beton bertulang (Reinforced Concrete Pipe) untuk saluran air utama bawah tanah."
+            },
+            {
+                id: "PRD-008",
+                name: "Road Barrier Concrete Precast",
+                category: "Struktur & Paving",
+                price: 680000,
+                unit: "Pcs",
+                stock: "Ready",
+                mutu: "K-350",
+                dimensions: "1000 mm x 600 mm x 800 mm",
+                image: "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=800&q=80",
+                defaultImage: "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=800&q=80",
+                description: "Pembatas jalan beton kokoh untuk jalur lalu lintas dan pembagi jalan tol."
+            }
+        ];
+
+        // Global State Variables
+        let products = [];
+        let activeCategory = "ALL";
+        let isAdminLoggedIn = false;
+
+        // Shipping Rate Multipliers per Region
+        const shippingRates = {
+            "Jakarta": 250000,
+            "Bogor": 300000,
+            "Depok": 280000,
+            "Tangerang": 270000,
+            "Bekasi": 290000,
+            "Serang": 450000,
+            "Cilegon": 500000,
+            "Lebak": 550000,
+            "Karawang": 400000,
+            "Bandung": 650000,
+            "Cirebon": 850000,
+            "Sukabumi": 600000
+        };
+
+        const fleetMultipliers = {
+            "engkel": 1.0,
+            "fuso": 1.4,
+            "tronton": 1.9
+        };
+
+        // App Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProductsFromStorage();
+            checkAdminSession();
+            renderProducts();
+            populateCalcProducts();
+            calculateEstimates();
+        });
+
+        // Load Products with Persistent LocalStorage Sync
+        function loadProductsFromStorage() {
+            const saved = localStorage.getItem('beton_precast_products_v3');
+            if (saved) {
+                try {
+                    products = JSON.parse(saved);
+                } catch (e) {
+                    products = [...initialProducts];
+                }
+            } else {
+                products = [...initialProducts];
+                saveProductsToStorage(false);
+            }
+        }
+
+        // Auto-Save Function to LocalStorage
+        function saveProductsToStorage(notify = true) {
+            localStorage.setItem('beton_precast_products_v3', JSON.stringify(products));
+            if (notify) {
+                showToast('Perubahan tersimpan otomatis di LocalStorage!', 'success');
+            }
+        }
+
+        function confirmResetData() {
+            if (confirm('Apakah Anda yakin ingin mengembalikan seluruh data katalog ke setelan standar pabrik?')) {
+                products = JSON.parse(JSON.stringify(initialProducts));
+                saveProductsToStorage(true);
+                renderProducts();
+                populateCalcProducts();
+                calculateEstimates();
+                showToast('Katalog telah di-reset ke data standar', 'info');
+            }
+        }
+
+        // Format Currency Helper
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(number);
+        }
+
+        // Render Product Catalog
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const empty = document.getElementById('emptyState');
+            const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+            const stockVal = document.getElementById('stockFilter').value;
+
+            grid.innerHTML = '';
+
+            const filtered = products.filter(p => {
+                const matchCat = activeCategory === 'ALL' || p.category === activeCategory;
+                const matchSearch = p.name.toLowerCase().includes(searchVal) || 
+                                    p.mutu.toLowerCase().includes(searchVal) || 
+                                    p.dimensions.toLowerCase().includes(searchVal);
+                const matchStock = stockVal === 'ALL' || p.stock === stockVal;
+                return matchCat && matchSearch && matchStock;
+            });
+
+            document.getElementById('productCountBadge').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            empty.classList.add('hidden');
+
+            filtered.forEach(prod => {
+                let stockBadgeClass = "bg-emerald-100 text-emerald-800 border-emerald-300";
+                if (prod.stock === "Pre-Order") stockBadgeClass = "bg-blue-100 text-blue-800 border-blue-300";
+                if (prod.stock === "Stok Terbatas") stockBadgeClass = "bg-amber-100 text-amber-800 border-amber-300";
+
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group relative";
+
+                card.innerHTML = `
+                    <div class="relative h-48 overflow-hidden bg-gray-100 cursor-pointer" onclick="openDetailModal('${prod.id}')">
+                        <img src="${prod.image}" alt="${prod.name}" onerror="this.src='https://placehold.co/600x400/1f2937/ffffff?text=Material+Precast'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute top-3 left-3 flex flex-wrap gap-1">
+                            <span class="text-[10px] font-extrabold px-2 py-1 rounded-md border ${stockBadgeClass}">
+                                ${prod.stock}
+                            </span>
+                        </div>
+                        <div class="absolute top-3 right-3 bg-brand-900/90 text-brand-500 font-extrabold text-xs px-2.5 py-1 rounded-md border border-gray-700 shadow">
+                            ${prod.mutu}
+                        </div>
+                        
+                        ${isAdminLoggedIn ? `
+                        <button onclick="event.stopPropagation(); openPhotoModal('${prod.id}')" class="absolute bottom-2 right-2 bg-black/75 hover:bg-brand-500 text-white text-xs px-2.5 py-1 rounded-lg backdrop-blur-sm transition flex items-center gap-1 shadow font-bold">
+                            <i class="fa-solid fa-camera"></i> Ganti Foto
+                        </button>
+                        ` : ''}
+                    </div>
+
+                    <div class="p-5 flex-grow flex flex-col justify-between space-y-3">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded">${prod.category}</span>
+                            <h4 class="font-bold text-gray-900 text-base mt-2 hover:text-brand-600 transition cursor-pointer line-clamp-2" onclick="openDetailModal('${prod.id}')">
+                                ${prod.name}
+                            </h4>
+                            <p class="text-xs text-gray-500 mt-1 flex items-center gap-1 font-medium">
+                                <i class="fa-solid fa-ruler-combined text-gray-400"></i> ${prod.dimensions}
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-gray-100 flex items-end justify-between">
+                            <div>
+                                <span class="text-[10px] text-gray-400 font-medium block">Harga Material</span>
+                                <span class="text-lg font-black text-gray-900">${formatRupiah(prod.price)}</span>
+                                <span class="text-xs text-gray-500 font-semibold">/${prod.unit}</span>
+                            </div>
+                            
+                            <button onclick="openDetailModal('${prod.id}')" class="bg-gray-100 group-hover:bg-brand-500 text-gray-700 group-hover:text-white px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1">
+                                Detail <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+
+                        ${isAdminLoggedIn ? `
+                        <div class="pt-2 border-t border-dashed border-gray-200 flex gap-2">
+                            <button onclick="openEditModal('${prod.id}')" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white py-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit
+                            </button>
+                            <button onclick="deleteProduct('${prod.id}')" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-trash"></i> Hapus
+                            </button>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Category Pills Handler
+        function setCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.classList.remove('bg-brand-500', 'text-white', 'border-brand-500');
+                btn.classList.add('bg-gray-50', 'text-gray-700', 'border-gray-200');
+            });
+
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.remove('bg-gray-50', 'text-gray-700', 'border-gray-200');
+                event.currentTarget.classList.add('bg-brand-500', 'text-white', 'border-brand-500');
+            }
+
+            renderProducts();
+        }
+
+        function filterProducts() {
+            renderProducts();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('stockFilter').value = 'ALL';
+            setCategory('ALL');
+        }
+
+        // Detail Modal Box
+        function openDetailModal(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+
+            const modalBody = document.getElementById('detailModalBody');
+            
+            let stockBadgeClass = "bg-emerald-100 text-emerald-800 border-emerald-300";
+            if (prod.stock === "Pre-Order") stockBadgeClass = "bg-blue-100 text-blue-800 border-blue-300";
+            if (prod.stock === "Stok Terbatas") stockBadgeClass = "bg-amber-100 text-amber-800 border-amber-300";
+
+            const waMsg = encodeURIComponent(`Halo Bpk. Wawan (BetonPrecast), saya berminat cek stok & pemesanan material:\n*${prod.name}*\n• Mutu: ${prod.mutu}\n• Ukuran: ${prod.dimensions}\n• Harga: ${formatRupiah(prod.price)}/${prod.unit}\n\nMohon info ketersediaan stok & jadwal pengiriman.`);
+            const mailSubject = encodeURIComponent(`Tanya Stok & Harga: ${prod.name}`);
+            const mailBody = encodeURIComponent(`Yth. Bpk. Wawan,\n\nSaya tertarik dengan produk:\n- Nama: ${prod.name}\n- Mutu: ${prod.mutu}\n- Dimensi: ${prod.dimensions}\n- Harga: ${formatRupiah(prod.price)}/${prod.unit}\n\nMohon informasi penawaran dan ketersediaan stok untuk pengiriman ke proyek kami.\n\nTerima kasih.`);
+
+            modalBody.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="rounded-2xl overflow-hidden bg-gray-100 border border-gray-200 h-64 sm:h-auto">
+                        <img src="${prod.image}" alt="${prod.name}" onerror="this.src='https://placehold.co/600x400/1f2937/ffffff?text=Material+Precast'" class="w-full h-full object-cover">
+                    </div>
+                    <div class="space-y-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded">${prod.category}</span>
+                                <span class="text-xs font-extrabold px-2 py-0.5 rounded border ${stockBadgeClass}">${prod.stock}</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900 leading-snug">${prod.name}</h3>
+                            <p class="text-2xl font-black text-brand-600 mt-2">${formatRupiah(prod.price)} <span class="text-xs font-medium text-gray-500">/ ${prod.unit}</span></p>
+                        </div>
+
+                        <div class="bg-gray-50 rounded-xl p-3 border border-gray-200 text-xs space-y-2">
+                            <div class="flex justify-between border-b border-gray-200 pb-1">
+                                <span class="text-gray-500 font-semibold">Mutu Beton:</span>
+                                <span class="font-bold text-gray-800">${prod.mutu}</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-200 pb-1">
+                                <span class="text-gray-500 font-semibold">Dimensi / Ukuran:</span>
+                                <span class="font-bold text-gray-800">${prod.dimensions}</span>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-200 pb-1">
+                                <span class="text-gray-500 font-semibold">Contact Person:</span>
+                                <span class="font-bold text-gray-800">Bpk. Wawan</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500 font-semibold">Email Sales:</span>
+                                <span class="font-bold text-brand-600">wawanridwan74@yahoo.co.id</span>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-gray-600 leading-relaxed">${prod.description}</p>
+
+                        <div class="pt-2 flex flex-col sm:flex-row gap-2">
+                            <a href="https://wa.me/628567502824?text=${waMsg}" target="_blank" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow-md transition text-xs flex items-center justify-center gap-2">
+                                <i class="fa-brands fa-whatsapp text-base"></i> WA (08567502824)
+                            </a>
+                            <a href="mailto:wawanridwan74@yahoo.co.id?subject=${mailSubject}&body=${mailBody}" class="flex-1 bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 rounded-xl shadow transition text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-envelope text-brand-500"></i> Email Sales
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        // Calculator Logics
+        function populateCalcProducts() {
+            const select = document.getElementById('calcProductSelect');
+            select.innerHTML = '';
+            products.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = `${p.name} - ${formatRupiah(p.price)}/${p.unit}`;
+                select.appendChild(opt);
+            });
+        }
+
+        function calculateEstimates() {
+            const prodId = document.getElementById('calcProductSelect').value;
+            const qty = parseInt(document.getElementById('calcQty').value) || 1;
+            const region = document.getElementById('calcRegion').value;
+            const fleet = document.getElementById('calcFleet').value;
+
+            const prod = products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            document.getElementById('calcUnitLabel').textContent = prod.unit;
+
+            const subtotal = prod.price * qty;
+            const baseShipping = shippingRates[region] || 300000;
+            const fleetFactor = fleetMultipliers[fleet] || 1.0;
+            
+            const volumeBatch = Math.ceil(qty / 20);
+            const totalShipping = baseShipping * volumeBatch * fleetFactor;
+            const grandTotal = subtotal + totalShipping;
+
+            document.getElementById('calcUnitPrice').textContent = formatRupiah(prod.price);
+            document.getElementById('calcSubtotal').textContent = formatRupiah(subtotal);
+            document.getElementById('calcShipping').textContent = formatRupiah(totalShipping);
+            document.getElementById('calcTotal').textContent = formatRupiah(grandTotal);
+        }
+
+        function getCalcSummaryText() {
+            const prodId = document.getElementById('calcProductSelect').value;
+            const qty = document.getElementById('calcQty').value;
+            const region = document.getElementById('calcRegion').value;
+            const fleet = document.getElementById('calcFleet').options[document.getElementById('calcFleet').selectedIndex].text;
+            const note = document.getElementById('calcAddressNote').value.trim();
+
+            const prod = products.find(p => p.id === prodId);
+            if (!prod) return "";
+
+            const totalStr = document.getElementById('calcTotal').textContent;
+            const shippingStr = document.getElementById('calcShipping').textContent;
+
+            let text = `*Simulasi Biaya & Stok Material Concrete*\n`;
+            text += `------------------------------------\n`;
+            text += `• *Sales Contact:* Bpk. Wawan\n`;
+            text += `• *Nama Produk:* ${prod.name}\n`;
+            text += `• *Mutu Beton:* ${prod.mutu}\n`;
+            text += `• *Jumlah:* ${qty} ${prod.unit}\n`;
+            text += `• *Armada Kirim:* ${fleet}\n`;
+            text += `• *Wilayah Tujuan:* ${region} (Jabodetabek / Banten / Jawa Barat)\n`;
+            if (note) text += `• *Alamat Proyek:* ${note}\n`;
+            text += `• *Est. Ongkir Armada:* ${shippingStr}\n`;
+            text += `• *TOTAL ESTIMASI:* ${totalStr}\n`;
+            text += `------------------------------------\n`;
+            return text;
+        }
+
+        function sendCalcToWA() {
+            const summary = getCalcSummaryText();
+            if (!summary) return;
+            const msg = summary + `\nHalo Bpk. Wawan, mohon konfirmasi ketersediaan stok & pengiriman ke lokasi kami.`;
+            window.open(`https://wa.me/628567502824?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function sendCalcToEmail() {
+            const summary = getCalcSummaryText();
+            if (!summary) return;
+            const subject = encodeURIComponent("Permohonan Penawaran & Estimasi Material BetonPrecast");
+            const body = encodeURIComponent(summary.replace(/\*/g, '') + "\n\nMohon informasi penawaran resmi dari pihak BetonPrecast.\n\nTerima kasih.");
+            window.open(`mailto:wawanridwan74@yahoo.co.id?subject=${subject}&body=${body}`, '_self');
+        }
+
+        // Admin Auth Operations
+        function checkAdminSession() {
+            const session = localStorage.getItem('beton_admin_logged');
+            isAdminLoggedIn = session === 'true';
+            updateAdminUI();
+        }
+
+        function openLoginModal() {
+            if (isAdminLoggedIn) {
+                showToast('Anda sudah login sebagai Administrator', 'info');
+                return;
+            }
+            document.getElementById('loginForm').reset();
+            document.getElementById('loginError').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('loginUsername').value.trim();
+            const p = document.getElementById('loginPassword').value.trim();
+
+            if (u === 'Administrator' && p === 'Sabik@321') {
+                isAdminLoggedIn = true;
+                localStorage.setItem('beton_admin_logged', 'true');
+                closeModal('loginModal');
+                updateAdminUI();
+                renderProducts();
+                showToast('Berhasil Login Administrator!', 'success');
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            localStorage.setItem('beton_admin_logged', 'false');
+            updateAdminUI();
+            renderProducts();
+            showToast('Telah keluar dari mode Administrator');
+        }
+
+        function updateAdminUI() {
+            const badge = document.getElementById('adminBadgeContainer');
+            const navText = document.getElementById('adminBtnText');
+
+            if (isAdminLoggedIn) {
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+                navText.textContent = "Admin Active";
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+                navText.textContent = "Login Admin";
+            }
+        }
+
+        // Ganti Foto Material (Admin Photo Management)
+        let activePhotoTab = 'url';
+
+        function openPhotoModal(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+
+            document.getElementById('changePhotoProductId').value = prod.id;
+            document.getElementById('changePhotoMaterialName').textContent = prod.name;
+            document.getElementById('photoUrlInput').value = prod.image;
+            document.getElementById('photoModalPreview').src = prod.image;
+            document.getElementById('photoFileInput').value = '';
+
+            switchPhotoTab('url');
+            document.getElementById('changePhotoModal').classList.remove('hidden');
+        }
+
+        function switchPhotoTab(tab) {
+            activePhotoTab = tab;
+            const urlTabBtn = document.getElementById('tabUrlBtn');
+            const uploadTabBtn = document.getElementById('tabUploadBtn');
+            const photoTabUrl = document.getElementById('photoTabUrl');
+            const photoTabUpload = document.getElementById('photoTabUpload');
+
+            if (tab === 'url') {
+                urlTabBtn.className = "pb-2 border-b-2 border-brand-500 text-brand-600 font-bold";
+                uploadTabBtn.className = "pb-2 border-b-2 border-transparent text-gray-400 font-bold";
+                photoTabUrl.classList.remove('hidden');
+                photoTabUpload.classList.add('hidden');
+            } else {
+                uploadTabBtn.className = "pb-2 border-b-2 border-brand-500 text-brand-600 font-bold";
+                urlTabBtn.className = "pb-2 border-b-2 border-transparent text-gray-400 font-bold";
+                photoTabUpload.classList.remove('hidden');
+                photoTabUrl.classList.add('hidden');
+            }
+        }
+
+        // File reader event for local photo preview
+        document.getElementById('photoFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('photoModalPreview').src = event.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('photoUrlInput').addEventListener('input', function(e) {
+            if (e.target.value.trim() !== '') {
+                document.getElementById('photoModalPreview').src = e.target.value;
+            }
+        });
+
+        function saveProductPhoto() {
+            const prodId = document.getElementById('changePhotoProductId').value;
+            const prodIndex = products.findIndex(p => p.id === prodId);
+            if (prodIndex === -1) return;
+
+            if (activePhotoTab === 'url') {
+                const url = document.getElementById('photoUrlInput').value.trim();
+                if (url) {
+                    products[prodIndex].image = url;
+                }
+            } else {
+                const previewSrc = document.getElementById('photoModalPreview').src;
+                if (previewSrc) {
+                    products[prodIndex].image = previewSrc;
+                }
+            }
+
+            saveProductsToStorage(true);
+            renderProducts();
+            closeModal('changePhotoModal');
+        }
+
+        function resetPhotoToDefault() {
+            const prodId = document.getElementById('changePhotoProductId').value;
+            const prodIndex = products.findIndex(p => p.id === prodId);
+            if (prodIndex !== -1) {
+                products[prodIndex].image = products[prodIndex].defaultImage || "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=800&q=80";
+                saveProductsToStorage(true);
+                renderProducts();
+                closeModal('changePhotoModal');
+            }
+        }
+
+        // Add / Edit Product CRUD Modal
+        function openAddModal() {
+            document.getElementById('formModalTitle').innerHTML = `<i class="fa-solid fa-plus text-brand-500"></i> Tambah Material Baru`;
+            document.getElementById('productForm').reset();
+            document.getElementById('formProductId').value = '';
+            document.getElementById('productFormModal').classList.remove('hidden');
+        }
+
+        function openEditModal(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+
+            document.getElementById('formModalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-brand-500"></i> Edit Material`;
+            document.getElementById('formProductId').value = prod.id;
+            document.getElementById('formName').value = prod.name;
+            document.getElementById('formCategory').value = prod.category;
+            document.getElementById('formPrice').value = prod.price;
+            document.getElementById('formUnit').value = prod.unit;
+            document.getElementById('formStock').value = prod.stock;
+            document.getElementById('formMutu').value = prod.mutu;
+            document.getElementById('formDimensions').value = prod.dimensions;
+            document.getElementById('formPhotoUrl').value = prod.image;
+            document.getElementById('formDesc').value = prod.description;
+
+            document.getElementById('productFormModal').classList.remove('hidden');
+        }
+
+        function saveProductForm(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('formProductId').value;
+            const name = document.getElementById('formName').value.trim();
+            const category = document.getElementById('formCategory').value;
+            const price = parseFloat(document.getElementById('formPrice').value) || 0;
+            const unit = document.getElementById('formUnit').value.trim();
+            const stock = document.getElementById('formStock').value;
+            const mutu = document.getElementById('formMutu').value.trim();
+            const dimensions = document.getElementById('formDimensions').value.trim();
+            const photoUrl = document.getElementById('formPhotoUrl').value.trim() || "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=800&q=80";
+            const desc = document.getElementById('formDesc').value.trim();
+
+            if (id) {
+                const idx = products.findIndex(p => p.id === id);
+                if (idx !== -1) {
+                    products[idx] = {
+                        ...products[idx],
+                        name, category, price, unit, stock, mutu, dimensions,
+                        image: photoUrl,
+                        description: desc
+                    };
+                }
+            } else {
+                const newProd = {
+                    id: 'PRD-' + Date.now().toString().slice(-4),
+                    name, category, price, unit, stock, mutu, dimensions,
+                    image: photoUrl,
+                    defaultImage: photoUrl,
+                    description: desc
+                };
+                products.unshift(newProd);
+            }
+
+            saveProductsToStorage(true);
+            renderProducts();
+            populateCalcProducts();
+            calculateEstimates();
+            closeModal('productFormModal');
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus material ini? Data akan langsung terhapus dari LocalStorage.')) {
+                products = products.filter(p => p.id !== id);
+                saveProductsToStorage(true);
+                renderProducts();
+                populateCalcProducts();
+                calculateEstimates();
+            }
+        }
+
+        // Close Modal Utility
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Toast Notification Overlay Helper
+        function showToast(msg, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = msg;
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-green-400 text-lg';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-blue-400 text-lg';
+            }
+
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
