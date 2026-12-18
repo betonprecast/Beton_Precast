@@ -4,7 +4,7 @@ compatibility_date = "2026-12-18"
 
 [vars]
 ALLOWED_ORIGINS = "https://betonprecast.github.io"
-ADMIN_USERNAME = "Administrator"
+ADMIN_USERNAME = "***************"
 GITHUB_OWNER = "betonprecast"
 GITHUB_REPO = "Beton_Precast"
 GITHUB_BRANCH = "main"
