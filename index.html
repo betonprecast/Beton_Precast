@@ -386,7 +386,7 @@
             <div>
                 <h4 class="text-white font-bold mb-3 border-b border-gray-800 pb-1.5 text-xs uppercase tracking-wider">Akses Manajemen Administrator</h4>
                 <p class="text-xs text-gray-400 mb-3">
-                    Masuk ke dashboard admin untuk menambah produk baru, mengedit harga/stok, atau mengganti gambar produk dengan penyimpanan otomatis permanen ke LocalStorage.
+                    Masuk ke dashboard admin untuk menambah produk baru, mengedit harga/stok, atau mengganti gambar produk. Perubahan disimpan ke GitHub setelah disimpan dari formulir admin.
                 </p>
                 <button onclick="openLoginModal()" class="text-xs bg-gray-800 hover:bg-gray-700 text-brand-500 font-bold px-4 py-2.5 rounded-xl border border-gray-700 transition flex items-center gap-2">
                     <i class="fa-solid fa-shield-halved"></i> Dashboard Administrator Login
@@ -578,9 +578,9 @@
         <span id="toastMsg">Pesan Toast</span>
     </div>
 
-    <!-- Core App Scripting & LocalStorage Logic -->
+    <!-- Core App Scripting & GitHub Catalog Sync -->
     <script>
-        // Default Catalog Initial Data
+        // BEGIN PRODUCT CATALOG
         const initialProducts = [
             {
                 id: "PRD-001",
@@ -687,11 +687,15 @@
                 description: "Pembatas jalan beton kokoh untuk jalur lalu lintas dan pembagi jalan tol."
             }
         ];
+        // END PRODUCT CATALOG
 
         // Global State Variables
         let products = [];
         let activeCategory = "ALL";
         let isAdminLoggedIn = false;
+        let lastCommittedProducts = [];
+        const API_BASE_URL = "https://beton-precast-admin-api.YOUR_ACCOUNT.workers.dev";
+        const ADMIN_TOKEN_KEY = "beton_admin_token_v1";
 
         // Shipping Rate Multipliers per Region
         const shippingRates = {
@@ -716,45 +720,74 @@
         };
 
         // App Initialization
-        window.addEventListener('DOMContentLoaded', () => {
-            loadProductsFromStorage();
-            checkAdminSession();
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadProductsFromServer();
+            await checkAdminSession();
             renderProducts();
             populateCalcProducts();
             calculateEstimates();
         });
 
-        // Load Products with Persistent LocalStorage Sync
-        function loadProductsFromStorage() {
-            const saved = localStorage.getItem('beton_precast_products_v3');
-            if (saved) {
-                try {
-                    products = JSON.parse(saved);
-                } catch (e) {
-                    products = [...initialProducts];
-                }
-            } else {
-                products = [...initialProducts];
-                saveProductsToStorage(false);
+        async function apiRequest(path, options = {}) {
+            const headers = new Headers(options.headers || {});
+            if (options.body) headers.set('Content-Type', 'application/json');
+            const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const error = new Error(result.error || `Permintaan gagal (${response.status})`);
+                error.status = response.status;
+                throw error;
+            }
+            return result;
+        }
+
+        async function loadProductsFromServer() {
+            try {
+                const result = await apiRequest('/api/products');
+                if (!Array.isArray(result.products)) throw new Error('Backend mengirim katalog yang tidak valid.');
+                products = result.products;
+                lastCommittedProducts = structuredClone(products);
+            } catch (error) {
+                products = structuredClone(initialProducts);
+                lastCommittedProducts = structuredClone(products);
+                showToast(`Katalog belum tersambung ke backend: ${error.message}`, 'error');
             }
         }
 
-        // Auto-Save Function to LocalStorage
-        function saveProductsToStorage(notify = true) {
-            localStorage.setItem('beton_precast_products_v3', JSON.stringify(products));
-            if (notify) {
-                showToast('Perubahan tersimpan otomatis di LocalStorage!', 'success');
+        async function saveProductsToServer() {
+            const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+            if (!isAdminLoggedIn || !token) {
+                showToast('Login administrator diperlukan untuk menyimpan perubahan.', 'error');
+                return false;
             }
-        }
 
-        function confirmResetData() {
-            if (confirm('Apakah Anda yakin ingin mengembalikan seluruh data katalog ke setelan standar pabrik?')) {
-                products = JSON.parse(JSON.stringify(initialProducts));
-                saveProductsToStorage(true);
+            try {
+                await apiRequest('/api/products', {
+                    method: 'PUT',
+                    headers: { Authorization: `Bearer ${token}` },
+                    body: JSON.stringify({ products })
+                });
+                lastCommittedProducts = structuredClone(products);
+                showToast('Perubahan tersimpan dan di-commit ke GitHub.', 'success');
+                return true;
+            } catch (error) {
+                products = structuredClone(lastCommittedProducts);
                 renderProducts();
                 populateCalcProducts();
                 calculateEstimates();
-                showToast('Katalog telah di-reset ke data standar', 'info');
+                showToast(`Gagal menyimpan ke GitHub: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function confirmResetData() {
+            if (confirm('Apakah Anda yakin ingin mengembalikan seluruh data katalog ke setelan standar pabrik?')) {
+                products = JSON.parse(JSON.stringify(initialProducts));
+                if (await saveProductsToServer()) {
+                    renderProducts();
+                    populateCalcProducts();
+                    calculateEstimates();
+                }
             }
         }
 
@@ -1032,9 +1065,20 @@
         }
 
         // Admin Auth Operations
-        function checkAdminSession() {
-            const session = localStorage.getItem('beton_admin_logged');
-            isAdminLoggedIn = session === 'true';
+        async function checkAdminSession() {
+            const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+            if (!token) {
+                isAdminLoggedIn = false;
+                updateAdminUI();
+                return;
+            }
+            try {
+                await apiRequest('/api/session', { headers: { Authorization: `Bearer ${token}` } });
+                isAdminLoggedIn = true;
+            } catch {
+                sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+                isAdminLoggedIn = false;
+            }
             updateAdminUI();
         }
 
@@ -1048,26 +1092,33 @@
             document.getElementById('loginModal').classList.remove('hidden');
         }
 
-        function handleLogin(e) {
+        async function handleLogin(e) {
             e.preventDefault();
             const u = document.getElementById('loginUsername').value.trim();
-            const p = document.getElementById('loginPassword').value.trim();
+            const p = document.getElementById('loginPassword').value;
+            const errorElement = document.getElementById('loginError');
+            errorElement.classList.add('hidden');
 
-            if (u === 'Administrator' && p === 'Sabik@321') {
+            try {
+                const result = await apiRequest('/api/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username: u, password: p })
+                });
+                sessionStorage.setItem(ADMIN_TOKEN_KEY, result.token);
                 isAdminLoggedIn = true;
-                localStorage.setItem('beton_admin_logged', 'true');
                 closeModal('loginModal');
                 updateAdminUI();
                 renderProducts();
                 showToast('Berhasil Login Administrator!', 'success');
-            } else {
-                document.getElementById('loginError').classList.remove('hidden');
+            } catch (error) {
+                errorElement.classList.remove('hidden');
+                if (error.status !== 401) showToast(`Login admin gagal: ${error.message}`, 'error');
             }
         }
 
         function logoutAdmin() {
             isAdminLoggedIn = false;
-            localStorage.setItem('beton_admin_logged', 'false');
+            sessionStorage.removeItem(ADMIN_TOKEN_KEY);
             updateAdminUI();
             renderProducts();
             showToast('Telah keluar dari mode Administrator');
@@ -1143,7 +1194,7 @@
             }
         });
 
-        function saveProductPhoto() {
+        async function saveProductPhoto() {
             const prodId = document.getElementById('changePhotoProductId').value;
             const prodIndex = products.findIndex(p => p.id === prodId);
             if (prodIndex === -1) return;
@@ -1160,19 +1211,21 @@
                 }
             }
 
-            saveProductsToStorage(true);
-            renderProducts();
-            closeModal('changePhotoModal');
+            if (await saveProductsToServer()) {
+                renderProducts();
+                closeModal('changePhotoModal');
+            }
         }
 
-        function resetPhotoToDefault() {
+        async function resetPhotoToDefault() {
             const prodId = document.getElementById('changePhotoProductId').value;
             const prodIndex = products.findIndex(p => p.id === prodId);
             if (prodIndex !== -1) {
                 products[prodIndex].image = products[prodIndex].defaultImage || "https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=800&q=80";
-                saveProductsToStorage(true);
-                renderProducts();
-                closeModal('changePhotoModal');
+                if (await saveProductsToServer()) {
+                    renderProducts();
+                    closeModal('changePhotoModal');
+                }
             }
         }
 
@@ -1203,7 +1256,7 @@
             document.getElementById('productFormModal').classList.remove('hidden');
         }
 
-        function saveProductForm(e) {
+        async function saveProductForm(e) {
             e.preventDefault();
 
             const id = document.getElementById('formProductId').value;
@@ -1238,20 +1291,22 @@
                 products.unshift(newProd);
             }
 
-            saveProductsToStorage(true);
-            renderProducts();
-            populateCalcProducts();
-            calculateEstimates();
-            closeModal('productFormModal');
-        }
-
-        function deleteProduct(id) {
-            if (confirm('Apakah Anda yakin ingin menghapus material ini? Data akan langsung terhapus dari LocalStorage.')) {
-                products = products.filter(p => p.id !== id);
-                saveProductsToStorage(true);
+            if (await saveProductsToServer()) {
                 renderProducts();
                 populateCalcProducts();
                 calculateEstimates();
+                closeModal('productFormModal');
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus material ini? Penghapusan akan di-commit ke GitHub.')) {
+                products = products.filter(p => p.id !== id);
+                if (await saveProductsToServer()) {
+                    renderProducts();
+                    populateCalcProducts();
+                    calculateEstimates();
+                }
             }
         }
 
@@ -1269,6 +1324,8 @@
             toastMsg.textContent = msg;
             if (type === 'success') {
                 toastIcon.className = 'fa-solid fa-circle-check text-green-400 text-lg';
+            } else if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400 text-lg';
             } else {
                 toastIcon.className = 'fa-solid fa-circle-info text-blue-400 text-lg';
             }

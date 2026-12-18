@@ -1,0 +1,9 @@
+name = "beton-precast-admin-api"
+main = "worker/index.mjs"
+compatibility_date = "2026-12-18"
+
+[vars]
+GITHUB_OWNER = "betonprecast"
+GITHUB_REPO = "Beton_Precast"
+GITHUB_BRANCH = "main"
+ALLOWED_ORIGIN = "https://betonprecast.github.io"
