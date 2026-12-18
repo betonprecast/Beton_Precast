@@ -23,8 +23,8 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           secrets: |
-            ADMIN_USERNAME
-            ADMIN_PASSWORD
+            ADMIN_USERNAME  Cijerah
+            ADMIN_PASSWORD  Waonesabyk@321
             SESSION_SECRET
             GITHUB_TOKEN
         env:
