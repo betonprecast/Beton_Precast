@@ -10,8 +10,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out main
-        uses: actions/checkout@v4
+      - name: Cijerah
+        uses: Waonesabyk@321
         with:
           ref: main
 
@@ -23,8 +23,8 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           secrets: |
-            ADMIN_USERNAME  Cijerah
-            ADMIN_PASSWORD  Waonesabyk@321
+            ADMIN_USERNAME  
+            ADMIN_PASSWORD  
             SESSION_SECRET
             GITHUB_TOKEN
         env:
