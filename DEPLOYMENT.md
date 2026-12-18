@@ -5,40 +5,34 @@ The static page cannot safely write to GitHub by itself. The Cloudflare Worker i
 inside `index.html` to the `main` branch when an admin saves, deletes, resets, or
 changes a product photo.
 
-## Deploy the Worker
+## Deploy and activate the site
 
-1. Install Node.js and Wrangler, then sign in to the Cloudflare account:
+1. Create a Cloudflare API token with **Workers Scripts: Edit** permission for
+   the Cloudflare account that will host the Worker.
 
-   ```sh
-   npm install --global wrangler
-   wrangler login
-   ```
+2. Create a GitHub fine-grained personal access token limited to
+   `betonprecast/Beton_Precast` with **Contents: Read and write**. The Worker
+   uses this token to commit catalog changes; do not put it in `index.html`.
 
-2. Create a GitHub fine-grained personal access token limited to the
-   `betonprecast/Beton_Precast` repository with **Contents: Read and write**.
-   Do not put this token in `index.html` or commit it to the repository.
+3. In the repository, open **Settings → Secrets and variables → Actions** and
+   add these repository secrets:
 
-3. Configure the Worker secrets. Use a new strong admin password; the previous
-   password was embedded in the public HTML and should be considered exposed.
+   | Secret | Value |
+   | --- | --- |
+   | `CLOUDFLARE_API_TOKEN` | The Cloudflare API token from step 1 |
+   | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID that will host the Worker |
+   | `CATALOG_GITHUB_TOKEN` | GitHub fine-grained token from step 2 |
+   | `ADMIN_USERNAME` | New administrator username |
+   | `ADMIN_PASSWORD` | New strong password (at least 12 characters) |
+   | `SESSION_SECRET` | Random secret of at least 32 characters |
 
-   ```sh
-   wrangler secret put GITHUB_TOKEN
-   wrangler secret put ADMIN_USERNAME
-   wrangler secret put ADMIN_PASSWORD
-   wrangler secret put SESSION_SECRET
-   ```
+   The former admin password was embedded in the public HTML and should be
+   considered exposed. Do not reuse it.
 
-   `SESSION_SECRET` should be a random value of at least 32 characters.
-
-4. Set `ALLOWED_ORIGIN` in `wrangler.toml` to the exact origin serving the site
-   (scheme and hostname only, with no path), then deploy:
-
-   ```sh
-   wrangler deploy
-   ```
-
-5. Copy the deployed Worker URL and replace `API_BASE_URL` in `index.html` with
-   that URL, then publish the updated page.
+4. Open **Actions → Deploy admin catalog API → Run workflow** on the `main`
+   branch. The workflow deploys the Worker, configures its secrets, inserts the
+   deployed API URL into `index.html`, and pushes that update to `main`. GitHub
+   Pages then publishes the updated site.
 
 The admin login uses a one-hour session token in `sessionStorage`. Product
 changes are committed to `main` only after the admin saves the relevant form;
